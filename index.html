@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pokerregnskab</title>
+<meta name="description" content="Døren til mit pokerregnskab">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2419">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(110% 60% at 50% 34%,#27664a,#0b2419 60%,#081710);color:#f3ecd9;font:400 18px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px calc(24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.es{width:min(52vw,220px);height:auto}
+main{margin-top:26px}
+h1{font:400 34px/1.15 Marcellus,Georgia,serif}
+p{margin:10px auto 0;max-width:22em;color:#b9c6b6}
+.knap{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:22px;padding:0 28px;border:0;border-radius:26px;background:#e6c67e;color:#0b2419;font:600 18px/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.stille{display:block;width:max-content;margin:12px auto 0;padding:12px;color:#e6c67e;text-underline-offset:4px}
+:focus-visible{outline:3px solid #fffaf0;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg class="es" viewBox="-86 -86 172 172" aria-hidden="true"><defs><linearGradient id="u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2ae"/><stop offset=".5" stop-color="#e0b963"/><stop offset="1" stop-color="#a97f34"/></linearGradient></defs><circle r="82" fill="#0b2a1d" stroke="url(#u)" stroke-width="3"/><path transform="translate(0 -3) scale(1.1)" d="M0 -50C10 -30 44 -12 44 14C44 32 30 40 18 40C11 40 6 37 3 32C4 42 8 50 16 56L-16 56C-8 50 -4 42 -3 32C-6 37 -11 40 -18 40C-30 40 -44 32 -44 14C-44 -12 -10 -30 0 -50Z" fill="url(#u)"/></svg>
+<main id="felt" hidden>
+  <h1 id="titel">Pokerregnskab</h1>
+  <p id="tekst"></p>
+  <button class="knap" id="laeg" hidden>Læg på startskærmen</button>
+  <a class="stille" id="ind" href="https://claude.ai/artifact/Npqs8ghQxtoiDGZnx7SL9s">Åbn regnskabet</a>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id), adresse = $("ind").href;
+  // Fra ikonet går man lige igennem døren. I en almindelig fane bliver man stående, så ikonet kan lægges på startskærmen.
+  const fraIkon = matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("ind");
+  const vis = tekst => { $("tekst").textContent = tekst; $("felt").hidden = false; };
+  if (fraIkon) {
+    setTimeout(() => location.assign(adresse), 700);
+    setTimeout(() => { $("ind").className = "knap"; vis(""); }, 3500);
+    addEventListener("pageshow", e => { if (e.persisted) { $("ind").className = "knap"; vis(""); } });
+  } else {
+    let tilbud = null;
+    vis("Åbn menuen i Chrome, og vælg \u201eFøj til startskærm\u201c. Så får du esset som ikon.");
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); tilbud = e; $("tekst").textContent = "Få esset som ikon på din startskærm."; $("laeg").hidden = false; });
+    $("laeg").onclick = async () => { if (!tilbud) return; tilbud.prompt(); await tilbud.userChoice; tilbud = null; $("laeg").hidden = true; };
+    addEventListener("appinstalled", () => { $("laeg").hidden = true; $("tekst").textContent = "Ikonet ligger nu på din startskærm."; });
+  }
+}
+</script>
+</body>
+</html>
